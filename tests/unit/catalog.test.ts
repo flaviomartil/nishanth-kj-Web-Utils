@@ -70,4 +70,22 @@ describe("catalog tools", () => {
         const reversed = await runCatalogTool("reverse-text", { files: [], text: "abc", fields: {} });
         expect(reversed.text).toBe("cba");
     });
+
+    it("gives each catalog tool its own page component", async () => {
+        const { existsSync, readFileSync } = await import("node:fs");
+        const { join } = await import("node:path");
+        const uppercasePage = readFileSync(join(process.cwd(), "app/uppercase/page.tsx"), "utf8");
+        expect(uppercasePage).not.toContain("CatalogToolPage");
+        expect(uppercasePage).toContain("UppercasePage");
+        expect(uppercasePage).toContain("@/components/tools/uppercase");
+        const bmiPage = readFileSync(join(process.cwd(), "app/bmi-calculator/page.tsx"), "utf8");
+        expect(bmiPage).toContain("BmiCalculatorPage");
+        expect(existsSync(join(process.cwd(), "components/tools/uppercase.tsx"))).toBe(true);
+        expect(existsSync(join(process.cwd(), "components/tools/bmi-calculator.tsx"))).toBe(true);
+        expect(existsSync(join(process.cwd(), "components/tools/reverse-text.tsx"))).toBe(true);
+        const { uppercase } = await import("@/lib/tools/text");
+        const { bmiCalculator } = await import("@/lib/tools/calc");
+        expect(uppercase("abc")).toBe("ABC");
+        expect(bmiCalculator({ a: "70", b: "175" })).toMatch(/22\.9/);
+    });
 });
