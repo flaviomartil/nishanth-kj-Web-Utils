@@ -19,11 +19,15 @@ describe("catalog tools", () => {
         expect(isCatalogPath("/es")).toBe(false);
     });
 
-    it("marks every catalog listing as available", () => {
+    it("keeps dedicated catalog tools available and the rest coming soon", () => {
         const catalogTools = TOOLS.filter((tool) => tool.id.startsWith("catalog-"));
         expect(catalogTools.length).toBeGreaterThan(700);
-        expect(catalogTools.every((tool) => tool.status === "Available")).toBe(true);
-        expect(IMPLEMENTED_CATALOG_SLUGS.size).toBeGreaterThanOrEqual(800);
+        expect(IMPLEMENTED_CATALOG_SLUGS.size).toBe(15);
+        const ready = catalogTools.filter((tool) => tool.status === "Available");
+        const soon = catalogTools.filter((tool) => tool.status === "Coming Soon");
+        expect(ready.every((tool) => IMPLEMENTED_CATALOG_SLUGS.has(tool.href.slice(1)))).toBe(true);
+        expect(soon.length).toBeGreaterThan(700);
+        expect(ready.length).toBe(IMPLEMENTED_CATALOG_SLUGS.size);
     });
 
     it("gives every catalog slug a SoftwareApplication layout", async () => {
