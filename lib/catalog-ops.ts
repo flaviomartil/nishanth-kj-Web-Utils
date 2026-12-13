@@ -166,7 +166,7 @@ async function runImage(slug: string, input: CatalogRunInput): Promise<CatalogRu
             bitmap?.close();
         }
     }
-    const processed = await processImage(file, slug);
+    const processed = await processImage(file, slug, input.fields);
     return { files: [processed] };
 }
 
@@ -186,7 +186,11 @@ async function drawPlaceholder(width: number, height: number, text: string): Pro
     return canvasPng(canvas);
 }
 
-async function processImage(file: File, slug: string): Promise<CatalogRunFile> {
+async function processImage(
+    file: File,
+    slug: string,
+    fields: Record<string, string> = {},
+): Promise<CatalogRunFile> {
     const bitmap = await createImageBitmap(file);
     let width = bitmap.width;
     let height = bitmap.height;
@@ -247,6 +251,16 @@ async function processImage(file: File, slug: string): Promise<CatalogRunFile> {
         ctx.arc(canvas.width / 2, canvas.height / 2, Math.min(canvas.width, canvas.height) / 2, 0, Math.PI * 2);
         ctx.fill();
         ctx.globalCompositeOperation = "source-over";
+    }
+    if (has(slug, "border")) {
+        const borderColor = fields.borderColor || "#ffffff";
+        const borderWidth = Number(fields.borderWidth) || 10;
+        const savedImage = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        canvas.width += borderWidth * 2;
+        canvas.height += borderWidth * 2;
+        ctx.fillStyle = borderColor;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.putImageData(savedImage, borderWidth, borderWidth);
     }
     const mime = has(slug, "jpg", "jpeg", "webp") && !has(slug, "png") ? "image/jpeg" : "image/png";
     const bytes = await canvasBytes(canvas, mime);

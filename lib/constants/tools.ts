@@ -194,6 +194,7 @@ export const IMPLEMENTED_CATALOG_SLUGS = new Set<string>([
     "case-converter",
     "base64",
     "hash-generator",
+    "image-border-frame",
     "url-encoder",
     "zip-maker",
     "zip-extractor",

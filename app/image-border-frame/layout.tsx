@@ -4,7 +4,7 @@ import { ToolSeoLayout, toolMetadata, type ToolSeoSpec } from "@/lib/tool-seo";
 const SPEC: ToolSeoSpec = {
     path: "/image-border-frame",
     title: "Image Border Frame",
-    description: "Image Border Frame runs in your browser. Files stay on this device. Free, private, runs 100% in your browser with no file uploads.",
+    description: "Add a coloured border frame around an image with a custom colour and width. Free, private, runs 100% in your browser with no file uploads.",
     keywords: [
         "image border frame",
         "image",
@@ -22,7 +22,7 @@ const SPEC: ToolSeoSpec = {
     ],
     applicationCategory: "MultimediaApplication",
     featureList: [
-        "Edit or convert images with Image Border Frame",
+        "Add a border frame around an image with a custom colour and width",
         "Runs entirely in your browser",
         "Files and inputs never leave your device",
         "Nothing is uploaded",

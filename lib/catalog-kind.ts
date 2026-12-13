@@ -72,17 +72,26 @@ function pdfSpec(slug: string): CatalogSpec {
 }
 
 function imageSpec(slug: string): CatalogSpec {
+    const isBorderFrame = slug === "image-border-frame";
+    const isPlaceholder = has(slug, "placeholder", "text-favicon", "signature-generator");
+
     return {
-        ui: has(slug, "placeholder", "text-favicon", "signature-generator") ? "form" : "files",
+        ui: isPlaceholder ? "form" : "files",
         op: "image",
         accept: "image/*",
         multiple: has(slug, "batch", "collage", "stitch", "combine", "contact-sheet", "sprite", "gif-maker"),
-        fields: has(slug, "placeholder")
+        fields: isPlaceholder || isBorderFrame
             ? [
                   { id: "width", label: "Width", type: "number", placeholder: "1200" },
                   { id: "height", label: "Height", type: "number", placeholder: "630" },
                   { id: "text", label: "Text", type: "text", placeholder: "Preview" },
-              ]
+                  ...(isBorderFrame
+                      ? [
+                              { id: "borderColor", label: "Border Color", type: "text", placeholder: "#ffffff" },
+                              { id: "borderWidth", label: "Border Width (px)", type: "number", placeholder: "10" },
+                          ]
+                      : []),
+              ] as CatalogField[]
             : undefined,
     };
 }
