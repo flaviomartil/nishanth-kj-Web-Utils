@@ -22,6 +22,7 @@ const DEDICATED_CATALOG_PAGES = new Set([
     "xlsx-to-csv",
     "excel-viewer",
     "excel-to-pdf",
+    "http-headers-reference",
 ]);
 
 const TAKEN_SLUGS = new Set([
