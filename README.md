@@ -105,6 +105,7 @@
 | **Excel to CSV** | [`/xlsx-to-csv`](https://webutils.site/xlsx-to-csv) | Export each workbook sheet as CSV. |
 | **Excel Viewer** | [`/excel-viewer`](https://webutils.site/excel-viewer) | Open .xlsx sheets as tables locally. |
 | **Excel to PDF** | [`/excel-to-pdf`](https://webutils.site/excel-to-pdf) | Print a CSV or Excel sheet as a PDF table. |
+| **Image Color Picker** | [`/image-color-picker`](https://webutils.site/image-color-picker) | Preview an image, click any pixel to pick its hex colour (or use the centre, average or dominant colour), and copy the hex value. Runs in the browser. |
 
 The homepage lists 800+ tools across PDF, images, audio, developer, data, text, design, calculators, security, business, social and files. Tools that are not built yet show as Coming Soon.
 
@@ -189,7 +190,7 @@ The tools live in [`lib/mcp/server.ts`](lib/mcp/server.ts) and the HTTP endpoint
 - **💛 [Sponsor](https://github.com/sponsors/nishanth-kj)** via GitHub Sponsors (see [`.github/FUNDING.yml`](.github/FUNDING.yml)).
 - **💬 [Discussions](https://github.com/nishanth-kj/Web-Utils/discussions)**: ask questions (Q&A), suggest tools (Ideas), and share what you built (Show and tell).
 - **🐛 [Issues](https://github.com/nishanth-kj/Web-Utils/issues)**: reproducible bugs and agreed features. Issue forms guide you through it.
-- **🔀 Pull requests**: read the [Contributing Guide](docs/CONTRIBUTING.md). Every change starts from an issue and is named `WU-#<issue> <description>`, and PRs are squash-merged.
+- **🔀 Pull requests**: read the [Contributing Guide](docs/CONTRIBUTING.md). Every change starts from an issue. Branch `WU-<issue>-<slug>` (no `#` in the branch name); commit and PR title `WU-#<issue> <description>`. PRs are squash-merged.
 - **🔒 Security**: report privately as described in [SECURITY.md](.github/SECURITY.md).
 
 Please follow the [Code of Conduct](CODE_OF_CONDUCT.md) in all project spaces.
