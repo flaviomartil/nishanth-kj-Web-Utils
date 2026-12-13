@@ -202,6 +202,7 @@ export const IMPLEMENTED_CATALOG_SLUGS = new Set<string>([
     "excel-viewer",
     "excel-to-pdf",
     "cursive-text-generator",
+    "image-color-picker",
 ]);
 
 const FEATURED_CATALOG_SLUGS = IMPLEMENTED_CATALOG_SLUGS;
