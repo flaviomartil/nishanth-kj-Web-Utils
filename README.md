@@ -55,6 +55,7 @@
 | :--- | :--- | :--- |
 | **Image Editor** | [`/image-editor`](https://webutils.site/image-editor) | In-browser image editing with freeform crop, aspect-ratio lock, resize, 90° rotation, flip, color adjustments (brightness, contrast, saturation, blur), and PNG/JPEG export. |
 | **Video Editor** | [`/video-editor`](https://webutils.site/video-editor) | Browser-based video trimmer with interactive playhead scrubbing, visual filters, rotations, flips, and client-side WebM export. |
+| **TIFF To PNG** | [`/tiff-to-png`](https://webutils.site/tiff-to-png) | Convert TIFF images to PNG format, running entirely in your browser with no uploads. |
 | **Quick Draw** | [`/draw`](https://webutils.site/draw) | Smooth freehand sketching canvas for rapid architectural diagrams, wireframes, and quick ideas. |
 
 ### 📄 Document Formats & Previewers

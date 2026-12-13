@@ -70,6 +70,8 @@ Comprehensive in-browser photo and image manipulator.
 - **Files**: Drag-and-drop shows name, type and size, and warns when a file is large enough to strain the tab.
 
 ### 🎥 Video Editor (`/video-editor`)
+### 📄 TIFF To PNG (`/tiff-to-png`)
+Convert TIFF images to PNG format. Runs entirely in your browser — files never leave your device. Free, private, no signup.
 Client-side video trimmer and filter processor.
 
 - **Timeline Scrubber**: Drag dual in/out trim handles to select the exact clip to keep.
