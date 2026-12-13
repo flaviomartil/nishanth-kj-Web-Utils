@@ -536,6 +536,22 @@ async function runDeveloper(slug: string, text: string, fields: Record<string, s
     if (has(slug, "cron")) {
         return "minute hour day-of-month month day-of-week\n0 9 * * 1-5  →  09:00 on weekdays";
     }
+    if (has(slug, "http-headers-reference")) {
+        const lines = text.split(/\r?\n/).filter((line) => line.includes(":") && !line.startsWith(":"));
+        const headers: Record<string, string> = {};
+        for (const line of lines) {
+            const colonIndex = line.indexOf(":");
+            if (colonIndex !== -1) {
+                const key = line.substring(0, colonIndex).trim();
+                const value = line.substring(colonIndex + 1).trim();
+                if (key) headers[key] = value;
+            }
+        }
+        if (Object.keys(headers).length) {
+            return Object.entries(headers).map(([key, value]) => `${key}: ${value}`).join("\n");
+        }
+        return "No valid HTTP headers found. Paste headers in 'Key: Value' format, one per line.";
+    }
     if (has(slug, "http-status")) {
         return "200 OK\n201 Created\n204 No Content\n301 Moved Permanently\n400 Bad Request\n401 Unauthorized\n403 Forbidden\n404 Not Found\n500 Internal Server Error";
     }
