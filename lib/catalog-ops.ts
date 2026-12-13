@@ -20,6 +20,7 @@ import { parseCsv, stringifyCsv } from "@/lib/csv";
 import { csvToXlsx, sheetToCsv, xlsxToSheets } from "@/lib/xlsx-ops";
 import { catalogSpec, mergedCatalogFields } from "@/lib/catalog-kind";
 import { catalogEntry } from "@/lib/catalog";
+import { pickHex, pickOptionsFromFields } from "@/lib/image-color-picker";
 
 export interface CatalogRunInput {
     files: File[];
@@ -144,19 +145,26 @@ async function runImage(slug: string, input: CatalogRunInput): Promise<CatalogRu
         return { text: `data:${file.type || "image/png"};base64,${btoa(binary)}` };
     }
     if (has(slug, "image-color-picker")) {
-        const bitmap = await createImageBitmap(file);
-        const canvas = document.createElement("canvas");
-        canvas.width = bitmap.width;
-        canvas.height = bitmap.height;
-        const ctx = canvas.getContext("2d");
-        if (!ctx) throw new Error("Canvas is not available.");
-        ctx.drawImage(bitmap, 0, 0, bitmap.width, bitmap.height);
-        const centerX = Math.floor(bitmap.width / 2);
-        const centerY = Math.floor(bitmap.height / 2);
-        const imageData = ctx.getImageData(centerX, centerY, 1, 1);
-        const pixel = imageData.data;
-        const hex = `#${pixel[0].toString(16).padStart(2, "0")}${pixel[1].toString(16).padStart(2, "0")}${pixel[2].toString(16).padStart(2, "0")}`;
-        return { text: hex };
+        if (typeof createImageBitmap !== "function" || typeof document === "undefined") {
+            throw new Error("Could not read this image. Try a PNG, JPEG or WebP file.");
+        }
+        let bitmap: ImageBitmap | undefined;
+        try {
+            bitmap = await createImageBitmap(file);
+            const canvas = document.createElement("canvas");
+            canvas.width = bitmap.width;
+            canvas.height = bitmap.height;
+            const ctx = canvas.getContext("2d");
+            if (!ctx) throw new Error("Could not read this image. Try a PNG, JPEG or WebP file.");
+            ctx.drawImage(bitmap, 0, 0, bitmap.width, bitmap.height);
+            const imageData = ctx.getImageData(0, 0, bitmap.width, bitmap.height);
+            const hex = pickHex(imageData.data, bitmap.width, bitmap.height, pickOptionsFromFields(input.fields));
+            return { text: hex };
+        } catch {
+            throw new Error("Could not read this image. Try a PNG, JPEG or WebP file.");
+        } finally {
+            bitmap?.close();
+        }
     }
     const processed = await processImage(file, slug);
     return { files: [processed] };
