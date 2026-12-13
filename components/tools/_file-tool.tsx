@@ -43,7 +43,6 @@ export function FileTool({
     const { t } = useI18n();
     const [files, setFiles] = useState<File[]>([]);
     const [extra, setExtra] = useState<Record<string, string>>({});
-    const [text, setText] = useState("");
     const [result, setResult] = useState("");
     const [error, setError] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
@@ -52,7 +51,7 @@ export function FileTool({
         setError(null);
         setBusy(true);
         try {
-            const output = await runTool(files, extra, text);
+            const output = await runTool(files, extra, "");
             if (output.text) setResult(output.text);
             if (output.files) {
                 for (const file of output.files) {
