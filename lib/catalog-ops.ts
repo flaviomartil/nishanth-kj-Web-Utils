@@ -21,6 +21,7 @@ import { csvToXlsx, sheetToCsv, xlsxToSheets } from "@/lib/xlsx-ops";
 import { catalogSpec, mergedCatalogFields } from "@/lib/catalog-kind";
 import { catalogEntry } from "@/lib/catalog";
 import { pickHex, pickOptionsFromFields } from "@/lib/image-color-picker";
+import { computeSpriteSheetLayout, spriteSheetOptionsFromFields } from "@/lib/sprite-sheet";
 
 export interface CatalogRunInput {
     files: File[];
@@ -128,15 +129,17 @@ async function runPdf(slug: string, input: CatalogRunInput): Promise<CatalogRunR
 }
 
 async function runImage(slug: string, input: CatalogRunInput): Promise<CatalogRunResult> {
+    // Before the placeholder-generator shortcut below: this slug also
+    // contains "generator", but it needs real files instead of a placeholder.
+    if (slug === "sprite-sheet-generator") {
+        if (!input.files.length) throw new Error("Add an image first.");
+        return await runSpriteSheet(slug, input);
+    }
     if (has(slug, "placeholder", "text-favicon") || (!input.files.length && has(slug, "generator"))) {
         const width = Math.max(16, Number(input.fields.width || input.fields.a || 1200));
         const height = Math.max(16, Number(input.fields.height || input.fields.b || 630));
         const bytes = await drawPlaceholder(width, height, input.fields.text || input.text || catalogEntry(slug)?.name || "Web Utils");
         return { files: [{ name: `${slug}.png`, bytes, mime: "image/png" }] };
-    }
-    if (slug === "sprite-sheet-generator") {
-        if (!input.files.length) throw new Error("Add an image first.");
-        return await runSpriteSheet(slug, input);
     }
     if (!input.files.length) throw new Error("Add an image first.");
     const file = input.files[0];
@@ -177,66 +180,52 @@ async function runImage(slug: string, input: CatalogRunInput): Promise<CatalogRu
 async function runSpriteSheet(slug: string, input: CatalogRunInput): Promise<CatalogRunResult> {
     const files = input.files;
     if (!files.length) throw new Error("Add an image first.");
+    if (typeof document === "undefined") {
+        throw new Error("Could not read an image. Try PNG, JPEG or WebP files.");
+    }
 
-    const numImages = files.length;
-    const columns = Math.max(1, Math.ceil(Math.sqrt(numImages)));
-    const rows = Math.ceil(numImages / columns);
-
-    const loadImages = async (): Promise<HTMLImageElement[]> => {
-        const elements = [] as HTMLImageElement[];
+    const options = spriteSheetOptionsFromFields(input.fields);
+    const urls: string[] = [];
+    try {
+        const images: HTMLImageElement[] = [];
         for (const file of files) {
             const img = document.createElement("img");
             const url = URL.createObjectURL(file);
-            img.src = url;
-            await new Promise((resolve, reject) => {
-                img.onload = resolve;
-                img.onerror = reject;
+            urls.push(url);
+            const loaded = new Promise<void>((resolve, reject) => {
+                img.onload = () => resolve();
+                img.onerror = () => reject(new Error("Could not read an image. Try PNG, JPEG or WebP files."));
             });
-            URL.revokeObjectURL(url);
-            elements.push(img);
+            img.src = url;
+            await loaded;
+            images.push(img);
         }
-        return elements;
-    };
+        if (!images.length) throw new Error("Could not read an image. Try PNG, JPEG or WebP files.");
 
-    const images = await loadImages();
-    if (images.length === 0) throw new Error("No valid images could be loaded.");
+        const layout = computeSpriteSheetLayout(
+            images.map((img) => ({ width: img.width, height: img.height })),
+            options,
+        );
 
-    const padding = 4;
-    const margin = 4;
+        const canvas = document.createElement("canvas");
+        canvas.width = layout.width;
+        canvas.height = layout.height;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) throw new Error("Canvas is not available.");
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(0, 0, layout.width, layout.height);
 
-    let maxWidth = 0;
-    let maxHeight = 0;
-    for (const img of images) {
-        maxWidth = Math.max(maxWidth, img.width);
-        maxHeight = Math.max(maxHeight, img.height);
+        images.forEach((img, index) => {
+            const placement = layout.placements[index];
+            ctx.drawImage(img, placement.x, placement.y, placement.width, placement.height);
+        });
+
+        const mime = "image/png";
+        const bytes = await canvasBytes(canvas, mime);
+        return { files: [{ name: `${slug}.png`, bytes, mime }] };
+    } finally {
+        for (const url of urls) URL.revokeObjectURL(url);
     }
-
-    const spriteWidth = maxWidth + padding * 2;
-    const spriteHeight = maxHeight + padding * 2;
-    const canvasWidth = columns * spriteWidth + margin * 2;
-    const canvasHeight = rows * spriteHeight + margin * 2;
-
-    const canvas = document.createElement("canvas");
-    canvas.width = canvasWidth;
-    canvas.height = canvasHeight;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) throw new Error("Canvas is not available.");
-    ctx.fillStyle = "#0f172a";
-    ctx.fillRect(0, 0, canvasWidth, canvasHeight);
-
-    for (let i = 0; i < numImages; i++) {
-        const img = images[i];
-        const col = i % columns;
-        const row = Math.floor(i / columns);
-        const x = margin + col * spriteWidth + padding;
-        const y = margin + row * spriteHeight + padding;
-        ctx.drawImage(img, x, y, maxWidth, maxHeight);
-    }
-
-    const mime = "image/png";
-    const bytes = await canvasBytes(canvas, mime);
-    const ext = "png";
-    return { files: [{ name: `${slug}.${ext}`, bytes, mime }] };
 }
 
 async function drawPlaceholder(width: number, height: number, text: string): Promise<Uint8Array> {

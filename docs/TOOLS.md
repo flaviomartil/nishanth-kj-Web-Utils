@@ -74,8 +74,8 @@ Generate a sprite sheet from multiple images.
 
 - **Input**: Multiple image files (PNG, JPEG, WebP)
 - **Output**: A single PNG sprite sheet arranging all input images in a grid
-- **Grid Layout**: Auto-calculated columns based on the number of images
-- **Padding**: 4px between sprites, 4px margin around the sheet
+- **Grid Layout**: Automatic columns (roughly square) or a fixed column count, in reading order
+- **Padding**: Configurable padding around each sprite (default 4px) and margin around the sheet (default 4px)
 - **Processing**: 100% client-side; no files uploaded or transmitted
 - **Export**: Download the generated sprite sheet as a PNG file
 
