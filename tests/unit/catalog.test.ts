@@ -77,6 +77,9 @@ describe("catalog tools", () => {
         expect(bmi.text).toMatch(/22\.9/);
         const reversed = await runCatalogTool("reverse-text", { files: [], text: "abc", fields: {} });
         expect(reversed.text).toBe("cba");
+        const ipv6 = await runCatalogTool("ipv6-calculator", { files: [], text: "2001:db8:abcd:1234::1/64", fields: {} });
+        expect(ipv6.text).toContain("Network: 2001:db8:abcd:1234::/64");
+        expect(ipv6.text).toContain("Total addresses: 18,446,744,073,709,551,616 (2^64)");
     });
 
     it("keeps Coming Soon catalog pages out of search and ads", () => {

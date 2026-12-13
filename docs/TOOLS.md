@@ -109,7 +109,7 @@ These tools run in the tab. Files are not uploaded.
 - **URL Encoder** (`/url-encoder`): Encode or decode URL components.
 - **Zip Maker** (`/zip-maker`) / **Zip Extractor** (`/zip-extractor`): Pack and unpack archives with fflate.
 - **CSV to Excel** (`/csv-to-xlsx`), **Excel to CSV** (`/xlsx-to-csv`), **Excel Viewer** (`/excel-viewer`), **Excel to PDF** (`/excel-to-pdf`): Spreadsheet files stay in the tab. Drawing stays on `/draw`.
-- **Image Color Picker** (`/image-color-picker`): Preview an image, click any pixel to read its hex colour and copy it; centre-pixel, average and dominant colours are one click away. Images stay in the tab.
+- **IPV6 Calculator** (`/ipv6-calculator`): Enter an IPv6 address or subnet such as `2001:db8::1/64`. Shows the compressed and expanded address, network, first and last address, subnet mask, wildcard, host bits, total addresses and the address type. A missing prefix defaults to `/128`. Invalid addresses, out-of-range prefixes and IPv4 input are reported as errors. Everything runs in the tab.
 
 The homepage lists 800+ tools in these categories. Entries that are not built yet are marked Coming Soon and are not linked.
 
