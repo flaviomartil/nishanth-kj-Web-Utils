@@ -180,7 +180,7 @@ export function parseHttpHeaders(input: string): HeaderParseResult {
 }
 
 export function formatHttpHeaders(headers: Pick<ParsedHeader, "name" | "value">[]): string {
-    return headers.map((header) => `${header.name}: ${header.value}`).join("\n");
+    return headers.map((header) => (header.value ? `${header.name}: ${header.value}` : `${header.name}:`)).join("\n");
 }
 
 /** Normalizes a pasted header block, returning the catalog error message when nothing parses. */

@@ -139,6 +139,10 @@ describe("formatHttpHeaders", () => {
         expect(formatHttpHeaders(parsed.headers)).toBe("Content-Type: application/json\nX-Test: spaced");
     });
 
+    it("does not add a trailing space after an empty value", () => {
+        expect(formatHttpHeaders(parseHttpHeaders("X-Empty:").headers)).toBe("X-Empty:");
+    });
+
     it("returns the catalog error message when nothing parses", () => {
         expect(formatHeaderBlock("no headers here")).toBe(EMPTY_HEADERS_MESSAGE);
         expect(formatHeaderBlock("X-Test: ok")).toBe("X-Test: ok");
