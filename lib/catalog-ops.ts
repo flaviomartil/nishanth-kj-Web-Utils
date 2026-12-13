@@ -134,6 +134,10 @@ async function runImage(slug: string, input: CatalogRunInput): Promise<CatalogRu
         const bytes = await drawPlaceholder(width, height, input.fields.text || input.text || catalogEntry(slug)?.name || "Web Utils");
         return { files: [{ name: `${slug}.png`, bytes, mime: "image/png" }] };
     }
+    if (slug === "sprite-sheet-generator") {
+        if (!input.files.length) throw new Error("Add an image first.");
+        return await runSpriteSheet(slug, input);
+    }
     if (!input.files.length) throw new Error("Add an image first.");
     const file = input.files[0];
     if (has(slug, "image-to-base64", "to-base64")) {
@@ -168,6 +172,71 @@ async function runImage(slug: string, input: CatalogRunInput): Promise<CatalogRu
     }
     const processed = await processImage(file, slug);
     return { files: [processed] };
+}
+
+async function runSpriteSheet(slug: string, input: CatalogRunInput): Promise<CatalogRunResult> {
+    const files = input.files;
+    if (!files.length) throw new Error("Add an image first.");
+
+    const numImages = files.length;
+    const columns = Math.max(1, Math.ceil(Math.sqrt(numImages)));
+    const rows = Math.ceil(numImages / columns);
+
+    const loadImages = async (): Promise<HTMLImageElement[]> => {
+        const elements = [] as HTMLImageElement[];
+        for (const file of files) {
+            const img = document.createElement("img");
+            const url = URL.createObjectURL(file);
+            img.src = url;
+            await new Promise((resolve, reject) => {
+                img.onload = resolve;
+                img.onerror = reject;
+            });
+            URL.revokeObjectURL(url);
+            elements.push(img);
+        }
+        return elements;
+    };
+
+    const images = await loadImages();
+    if (images.length === 0) throw new Error("No valid images could be loaded.");
+
+    const padding = 4;
+    const margin = 4;
+
+    let maxWidth = 0;
+    let maxHeight = 0;
+    for (const img of images) {
+        maxWidth = Math.max(maxWidth, img.width);
+        maxHeight = Math.max(maxHeight, img.height);
+    }
+
+    const spriteWidth = maxWidth + padding * 2;
+    const spriteHeight = maxHeight + padding * 2;
+    const canvasWidth = columns * spriteWidth + margin * 2;
+    const canvasHeight = rows * spriteHeight + margin * 2;
+
+    const canvas = document.createElement("canvas");
+    canvas.width = canvasWidth;
+    canvas.height = canvasHeight;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Canvas is not available.");
+    ctx.fillStyle = "#0f172a";
+    ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+
+    for (let i = 0; i < numImages; i++) {
+        const img = images[i];
+        const col = i % columns;
+        const row = Math.floor(i / columns);
+        const x = margin + col * spriteWidth + padding;
+        const y = margin + row * spriteHeight + padding;
+        ctx.drawImage(img, x, y, maxWidth, maxHeight);
+    }
+
+    const mime = "image/png";
+    const bytes = await canvasBytes(canvas, mime);
+    const ext = "png";
+    return { files: [{ name: `${slug}.${ext}`, bytes, mime }] };
 }
 
 async function drawPlaceholder(width: number, height: number, text: string): Promise<Uint8Array> {

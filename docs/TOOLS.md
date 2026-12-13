@@ -69,6 +69,16 @@ Comprehensive in-browser photo and image manipulator.
 - **Export**: Save edited images as PNG or JPEG with a quality compression slider. Large rasters (about 4 megapixels and up) run rotate, crop, resize and export in a Web Worker so the rest of the page stays responsive; smaller images stay on the canvas path that matches the live preview.
 - **Files**: Drag-and-drop shows name, type and size, and warns when a file is large enough to strain the tab.
 
+### 🎯 Sprite Sheet Generator (`/sprite-sheet-generator`)
+Generate a sprite sheet from multiple images.
+
+- **Input**: Multiple image files (PNG, JPEG, WebP)
+- **Output**: A single PNG sprite sheet arranging all input images in a grid
+- **Grid Layout**: Auto-calculated columns based on the number of images
+- **Padding**: 4px between sprites, 4px margin around the sheet
+- **Processing**: 100% client-side; no files uploaded or transmitted
+- **Export**: Download the generated sprite sheet as a PNG file
+
 ### 🎥 Video Editor (`/video-editor`)
 Client-side video trimmer and filter processor.
 
